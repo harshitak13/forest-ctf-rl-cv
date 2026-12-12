@@ -1,0 +1,67 @@
+"""Hyperparameters for Method C: SIFT/ORB keypoints -> Graph -> GAT -> Shared DQN."""
+
+from __future__ import annotations
+
+RAW_FRAME_HEIGHT = 128
+RAW_FRAME_WIDTH = 128
+RAW_FRAME_CHANNELS = 3
+
+# Keypoint extraction & Graph parameters
+KEYPOINT_DETECTOR = "SIFT"  # Options: "SIFT", "ORB"
+TOP_K_KEYPOINTS = 64
+SPATIAL_K_NEIGHBORS = 8
+SIFT_DESC_DIM = 128
+COLOR_FEATURE_DIM = 6  # Mean RGB (3) + Mean HSV (3) normalized to [0, 1]
+FRAME_STACK = 4  # Matches CNN FRAME_STACK = 4
+TEMPORAL_FEATURE_DIM = FRAME_STACK  # 4 one-hot temporal indicators
+# Pos (x, y), scale, angle (4) + Color (6) + SIFT descriptor (128) + Temporal one-hot (4) = 142
+NODE_FEATURE_DIM = 4 + COLOR_FEATURE_DIM + SIFT_DESC_DIM + TEMPORAL_FEATURE_DIM  # 142
+NODES_PER_GRAPH = TOP_K_KEYPOINTS * FRAME_STACK  # 64 * 4 = 256
+
+# GAT Architecture parameters
+GAT_HEADS = 4
+GAT_HIDDEN_DIM = 64  # Total per head: 64 * 4 = 256
+GAT_LAYERS = 2
+
+# Environment & Training parameters matching Baselines A & B
+SIMPLE_MODE = True
+SIMPLE_TEAM_SIZE = 1
+SIMPLE_CLIMBING = False
+SIMPLE_FOLIAGE = False
+SIMPLE_BASE_DISTANCE_SCALE = 0.30
+SIMPLE_RED_CHASE_STRENGTH = 0.0
+SIMPLE_DISTANCE_REWARD_SCALE = 0.08
+NUM_AGENTS = SIMPLE_TEAM_SIZE if SIMPLE_MODE else 5
+NUM_ACTIONS = 11
+STATE_DIM = 256
+
+NUM_TRAINING_EPISODES = 2000
+MAX_STEPS_PER_EPISODE = 500
+
+LEARNING_RATE = 1e-4
+GAMMA = 0.995
+BATCH_SIZE = 32
+BUFFER_SIZE = 50_000
+LEARNING_STARTS = 5_000
+TRAIN_EVERY_STEPS = 4
+TARGET_UPDATE_FREQUENCY = 2_000
+CHECKPOINT_EVERY_EPISODES = 10
+
+# Method-C curriculum monitoring. Training stops early only after three
+# consecutive checkpoints each reach the target greedy evaluation win rate.
+TRAINING_LOG_EVERY_STEPS = 1000
+EVAL_EPISODES_PER_CHECKPOINT = 50
+TARGET_EVAL_WIN_RATE = 0.80
+REQUIRED_WIN_CHECKPOINTS = 3
+
+EPSILON_START = 1.0
+EPSILON_END = 0.10
+EPSILON_DECAY_STEPS = 150_000
+
+GRAD_CLIP_NORM = 10.0
+SEED = 7
+DEVICE = "auto"
+DISABLE_CUDNN = True
+RUN_CUDA_SELF_TEST = True
+
+RESULTS_ROOT = "results/method_c"

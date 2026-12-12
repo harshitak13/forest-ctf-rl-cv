@@ -1,0 +1,15 @@
+# Forest CTF - experiments/ pipeline (results in the paper).
+# Tested on Python 3.9 (server, CPU-only) and Python 3.11 (Windows laptop).
+# The exact server environment is recorded in env_freeze.txt
+# (created with:  pip freeze > env_freeze.txt  inside the darl_k80 env).
+numpy>=1.23
+torch>=1.12
+gymnasium>=0.28
+panda3d>=1.10.13
+opencv-python>=4.5.1      # needs cv2.SIFT_create (in the main package since 4.4)
+matplotlib>=3.5           # figures only
+
+# Optional
+# torch_geometric          # GATv2Conv; method_c/compat.py provides a pure-torch fallback
+# pandas                   # only for the legacy baselines/*/evaluate.py scripts
+# ultralytics              # only if a trained YOLO detector is used (not in the paper)

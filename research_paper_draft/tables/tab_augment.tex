@@ -1,0 +1,25 @@
+\begin{tabular}{llccccccc}
+\toprule
+Input & Training (seeds) & clean & hue $+10^\circ$ & hue $+25^\circ$ & sat.\ $\times0.6$ & bright.\ $\times0.6$ & noise $\sigma{=}10$ & blur $5{\times}5$ \\
+\midrule
+\multirow{4}{*}{Pixel CNN} & clean, 300k (5) & 100.0 & 100.0 & 99.7 & 100.0 & 100.0 & 100.0 & 100.0 \\
+ & aug., 300k (5) & 99.3 & 99.3 & 99.7 & 99.7 & 100.0 & 100.0 & 99.7 \\
+ & clean, 600k (5) & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+ & aug., 600k (5) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} \\
+\midrule
+\multirow{4}{*}{Keypoint graph} & clean, 300k (5) & 100.0 & 24.7 & 51.0 & 49.0 & 69.3 & 5.3 & 99.7 \\
+ & aug., 300k (5) & 99.3 & 85.3 & 97.7 & 96.0 & 99.7 & 100.0 & 100.0 \\
+ & clean, 600k (5) & 100.0 & 60.3 & 87.3 & 47.3 & 85.7 & 13.7 & 100.0 \\
+ & aug., 600k (5) & \textbf{100.0} & \textbf{97.7} & \textbf{99.7} & \textbf{99.0} & \textbf{99.7} & \textbf{100.0} & \textbf{99.7} \\
+\midrule
+\multirow{4}{*}{Detection} & clean, 300k (5) & 98.7 & 98.7 & 90.0 & 96.3 & 12.3 & 0.0 & 56.7 \\
+ & aug., 300k (5) & 80.7 & 80.7 & 67.3 & 72.3 & 3.3 & 77.0 & 78.7 \\
+ & clean, 600k (5) & 100.0 & 100.0 & 98.0 & 99.3 & 9.3 & 0.0 & 54.3 \\
+ & aug., 600k (5) & \textbf{96.3} & \textbf{96.3} & \textbf{88.3} & \textbf{92.0} & \textbf{6.3} & \textbf{70.0} & \textbf{91.0} \\
+\midrule
+\multirow{4}{*}{Blob-only graph} & clean, 300k (5) & 100.0 & 47.3 & 26.0 & 12.0 & 100.0 & 19.3 & 100.0 \\
+ & aug., 300k (5) & 99.3 & 19.0 & 19.3 & 18.0 & 95.0 & 84.3 & 94.0 \\
+ & clean, 600k (5) & 100.0 & 38.0 & 20.7 & 10.7 & 100.0 & 31.7 & 100.0 \\
+ & aug., 600k (5) & \textbf{100.0} & \textbf{12.7} & \textbf{15.3} & \textbf{12.3} & \textbf{82.3} & \textbf{97.3} & \textbf{99.3} \\
+\bottomrule
+\end{tabular}

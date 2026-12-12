@@ -1,0 +1,16 @@
+\begin{tabular}{lccccc}
+\toprule
+Variant & Seeds & Greedy win \% & Stoch.\ win \% & Steps & ms \\
+\midrule
+Full (SIFT+blob, GAT, $K{=}64$, $k{=}8$) & 5 & 95.3 [85, 99] & 100.0 & 28 & 15.7 \\
+\midrule
+SIFT only (no blobs) & 5 & 43.7 [19, 61] & 99.3 & 49 & 27.2 \\
+Blobs only (no SIFT) & 5 & \textbf{99.3} [97, 100] & 100.0 & 22 & 2.9 \\
+DeepSets (no edges) & 5 & 98.0 [93, 100] & 100.0 & 22 & 19.4 \\
+No SIFT descriptor & 3 & 98.3 [96, 100] & 100.0 & 24 & 15.8 \\
+No colour features & 3 & 95.7 [90, 99] & 100.0 & 24 & 15.9 \\
+$K{=}32$ nodes & 5 & 95.7 [53, 99] & 99.3 & 29 & 13.2 \\
+$k{=}4$ neighbours & 3 & 98.0 [97, 100] & 100.0 & 24 & 15.4 \\
+$k{=}16$ neighbours & 3 & 96.0 [92, 98] & 100.0 & 22 & 15.1 \\
+\bottomrule
+\end{tabular}

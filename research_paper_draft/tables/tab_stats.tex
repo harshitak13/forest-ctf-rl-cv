@@ -1,0 +1,27 @@
+\begin{tabular}{llccc}
+\toprule
+Comparison $X > Y$ & Stage & Seeds & $P(X{>}Y)$ & $\Delta$ IQM (pp) \\
+\midrule
+Keypoint graph $>$ CNN & S0, greed. & 5/5 & 0.76 [0.40, 1.00] & +12.3 [-4, +28] \\
+Keypoint graph $>$ detection & S0, greed. & 5/5 & 0.92 [0.68, 1.00] & +20.7 [+6, +73] \\
+Blob-only $>$ keypoint graph & S0, greed. & 5/5 & 0.80 [0.46, 1.00] & +4.0 [-0, +14] \\
+Blob-only $>$ CNN & S0, greed. & 5/5 & 0.98 [0.88, 1.00] & +16.3 [+4, +31] \\
+Keypoint graph $>$ SIFT-only & S0, greed. & 5/5 & 1.00 [1.00, 1.00] & +51.7 [+32, +75] \\
+GAT $>$ DeepSets & S0, greed. & 5/5 & 0.36 [0.00, 0.72] & -2.7 [-12, +4] \\
+PPO CNN $>$ DQN CNN & S0, greed. & 5/3 & 0.87 [0.47, 1.00] & +38.3 [+2, +71] \\
+Privileged state $>$ keypoint graph & S1, stoch. & 5/5 & 1.00 [1.00, 1.00] & +38.3 [+26, +50] \\
+Keypoint graph $>$ CNN & S1, stoch. & 5/5 & 0.90 [0.64, 1.00] & +12.0 [+1, +23] \\
+Detection $>$ CNN & S1, stoch. & 5/5 & 1.00 [1.00, 1.00] & +13.3 [+7, +23] \\
+Curriculum $>$ scratch (privileged) & S1, stoch. & 5/5 & 0.46 [0.08, 0.84] & -0.3 [-12, +10] \\
+Curriculum $>$ scratch (privileged) & S2, stoch. & 5/5 & 0.54 [0.16, 0.88] & -0.3 [-7, +9] \\
+Keypoint graph $>$ CNN, 600k & S0, greed. & 5/5 & 0.54 [0.18, 0.94] & +0.3 [-2, +3] \\
+Aug.\ graph $>$ graph (clean, 300k) & S0, greed. & 5/5 & 0.00 [0.00, 0.00] & -49.7 [-84, -18] \\
+Aug.\ graph 600k $>$ aug.\ graph 300k (clean) & S0, greed. & 5/5 & 1.00 [1.00, 1.00] & +45.7 [+15, +81] \\
+Aug.\ graph $>$ graph (hue $+10^\circ$, 600k) & S0 hue, greed. & 5/5 & 1.00 [1.00, 1.00] & +67.3 [+48, +81] \\
+Aug.\ graph $>$ graph (noise, 600k) & S0 noise, greed. & 5/5 & 1.00 [1.00, 1.00] & +88.3 [+64, +100] \\
+Aug.\ CNN $>$ aug.\ graph (sat.\ $\times0.6$, 600k) & S0 sat., greed. & 5/5 & 1.00 [1.00, 1.00] & +33.0 [+18, +50] \\
+Aug.\ detection $>$ detection (clean, 600k) & S0, greed. & 5/5 & 0.00 [0.00, 0.00] & -48.3 [-73, -32] \\
+Aug.\ blob-only $>$ blob-only (dark, 600k) & S0 dark, greed. & 5/5 & 0.00 [0.00, 0.00] & -79.0 [-95, -31] \\
+All opponents + path lengths $>$ nearest only & S3-1v1, stoch. & 5/5 & 0.90 [0.64, 1.00] & +6.0 [+2, +11] \\
+\bottomrule
+\end{tabular}

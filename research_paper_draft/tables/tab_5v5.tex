@@ -1,0 +1,33 @@
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{3}{c}{Test win \% (pickup \%)} & \multicolumn{2}{c}{5v5 training} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Change & 1v1 & 1v5 & 5v5 & wins \% & tags/ep. \\
+\midrule
+BFS oracle & 89.0 (99.0) & 30.0 (61.0) & 65.0 (85.0) & - & - \\
+Random & 0.0 (2.0) & 0.0 (0.0) & 0.0 (0.3) & - & - \\
+\midrule
+\multicolumn{6}{l}{\textit{Learner (input: nearest opponent only)}} \\
+IPPO, own reward & 62.3 (78.7) & 0.0 (4.7) & 0.0 (9.7) & 0.0 & 55.9 \\
+\quad started from the 1v1 policy &  &  & 0.0 (6.3) & 0.7 & 56.9 \\
+IPPO, team reward &  &  & 0.0 (11.3) & 0.0 & 50.0 \\
+\quad started from the 1v1 policy &  &  & 0.0 (10.3) & 0.5 & 53.5 \\
+MAPPO (central critic, team reward) &  &  & 0.0 (11.3) & 0.0 & 51.8 \\
+\quad started from the 1v1 policy &  &  & 0.0 (10.7) & 0.6 & 54.5 \\
+\midrule
+\multicolumn{6}{l}{\textit{Input (IPPO unless stated)}} \\
+All 5 opponents with roles & 64.3 (81.0) & 0.0 (3.3) & 0.0 (8.3) & 0.0 & 55.0 \\
+\quad with MAPPO &  &  & 0.0 (13.0) & 0.0 & 51.8 \\
+\quad with an $11{\times}11$ window and opponent layer &  &  & 0.0 (10.0) & 0.0 & 55.0 \\
+\quad with the oracle's path lengths & 68.3 (82.7) & 0.0 (2.3) & 0.0 (11.0) & 0.0 & 55.7 \\
+\quad\quad with MAPPO &  &  & 0.0 (10.3) & 0.0 & 52.5 \\
+\midrule
+\multicolumn{6}{l}{\textit{Opponent curriculum $c{=}.25{\to}.5{\to}.75{\to}1$ (all 5 opponents)}} \\
+$5{\times}5$ window &  &  & 0.0 (7.3) & 0.0 & 57.0 \\
+$11{\times}11$ window &  &  & 0.0 (5.0) & 0.0 & 57.2 \\
+\midrule
+\multicolumn{6}{l}{\textit{Reward (all 5 opponents)}} \\
+Penalty $-0.25$ per tag &  & 0.0 (0.0) & 0.0 (0.7) & 0.0 & 3.3 \\
+\quad with the opponent curriculum &  &  & 0.0 (0.7) & 0.0 & 5.1 \\
+\bottomrule
+\end{tabular}

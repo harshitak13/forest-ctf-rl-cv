@@ -1,0 +1,24 @@
+\begin{tabular}{llcccc}
+\toprule
+Method (seeds) & Test & Win \% & Pickup \% & T/N & ms \\
+\midrule
+Random (5) & stoch. & 10.7 [9, 11] & 31.0 & .50 & - \\
+BFS oracle (1) & greedy & 100.0 & 100.0 & .00 & - \\
+\midrule
+\multirow{2}{*}{PPO privileged state (5)} & greedy & 99.0 [90, 100] & 99.0 & .17 & - \\
+ & stoch. & 100.0 [100, 100] & 100.0 & .20 & - \\
+\multirow{2}{*}{PPO pixel CNN (5)} & greedy & 83.0 [66, 95] & 86.7 & .59 & 0.6 \\
+ & stoch. & 100.0 [100, 100] & 100.0 & .34 & 0.6 \\
+\multirow{2}{*}{PPO detection (5)} & greedy & 74.7 [21, 84] & 78.7 & .49 & 3.3 \\
+ & stoch. & 99.3 [85, 100] & 99.7 & .39 & 3.3 \\
+\multirow{2}{*}{PPO keypoint graph (5)} & greedy & \textbf{95.3} [85, 99] & 96.0 & .40 & 15.7 \\
+ & stoch. & 100.0 [100, 100] & 100.0 & .28 & 15.6 \\
+\midrule
+\multirow{2}{*}{DQN privileged state (5)} & $\epsilon{=}0$ & 93.0 [63, 97] & 94.0 & .12 & - \\
+ & $\epsilon{=}.05$ & 100.0 [100, 100] & 100.0 & .19 & - \\
+\multirow{2}{*}{DQN pixel CNN (3)} & $\epsilon{=}0$ & 44.7 [13, 79] & 84.7 & .28 & 0.7 \\
+ & $\epsilon{=}.05$ & 90.7 [81, 100] & 99.0 & .27 & 0.7 \\
+\multirow{2}{*}{DQN detection (3)} & $\epsilon{=}0$ & 21.3 [21, 22] & 41.0 & .72 & 4.0 \\
+ & $\epsilon{=}.05$ & 90.3 [86, 95] & 96.7 & .58 & 3.9 \\
+\bottomrule
+\end{tabular}
