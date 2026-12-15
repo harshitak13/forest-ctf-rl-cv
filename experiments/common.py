@@ -234,3 +234,7 @@ def add_common_args(p) -> None:
     # is tagged (the env only charges carriers; others just lose distance progress,
     # which is ~0 near their own base where red attackers wait). 0 = original.
     p.add_argument("--tag-penalty", type=float, default=0.0)
+    p.add_argument("--shaping", default="env", choices=["env", "potential"],
+                   help="training reward shaping: env = built-in Manhattan progress (default, all paper runs); "
+                        "potential = path-length potential that also charges tags (experiments/shaping.py)")
+    p.add_argument("--shaping-scale", type=float, default=0.02, help="per tile, as the env's own shaping")

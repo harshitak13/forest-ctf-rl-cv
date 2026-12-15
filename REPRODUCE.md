@@ -50,6 +50,9 @@ or reboot. `--dry-run` prints the exact commands.
 | `step14` | 5v5 with the 5 nearest reds: opponent curriculum (reds act on 25 -> 50 -> 75 -> 100% of steps, `s3_5v5_chase*`), wider 11x11 view with a red layer (`--priv-view 5`), and both | Tab. MARL |
 | `step15` | training-only tag penalty (`--tag-penalty 0.25`) on 5v5 and 1v5, and on 5v5 with the opponent curriculum (K=5 nearest reds) | Tab. MARL |
 | `step16` | true-state input with shortest-path features (`--priv-nav`) and the 5 nearest reds: PPO from scratch on S3 1v1 / 1v5 / 5v5 (IPPO and MAPPO) | Tab. S3, Tab. MARL |
+| `step17` | detection / blob-only S0 runs continued to 600k with and without augmentation; missing S3 seeds of the vision curricula | Tab. augmentation, Tab. curriculum |
+| `step18` | 5v5: DAgger imitation on the path-length input (`train_bc`), three PPO fine-tunes from it, and PPO from scratch with `--shaping potential` | Tab. 5v5 |
+| `step19` | 5v5: fourth fine-tune, original shaping with the imitation term | Tab. 5v5 |
 
 Runs that were started by hand rather than through the launcher:
 
@@ -86,9 +89,11 @@ The 5v5 baseline these are compared with is `s3_full5v5/ppo_privileged_scratch`
 and `s3_5v1` set `red_team_size` separately from `team_size`; with five red
 agents the roles are 2 attackers, 2 flag defenders and 1 roamer, as in 5v5.
 
-Not used in the paper: the S3 stage of the vision curricula was stopped after
-three CNN / detection seeds (true-state already failed there), and graph-DQN
-was stopped at ~58% of its budget (0.84 s per step on CPU).
+`--shaping potential` (training only, `experiments/shaping.py`) replaces the
+env's progress reward by a path-length potential that also charges agents for
+the ground they lose when tagged. Steps before step18 use the env's own reward.
+
+Not used in the paper: graph-DQN was stopped at ~58% of its budget (0.84 s per step on CPU).
 
 ## 3. Tables, numbers and figures
 
@@ -98,6 +103,9 @@ python -m experiments.paper_tables --results-root results_v2 --out research_pape
 # local, a few minutes each: oracle on the opponent-curriculum stages and the tag-location diagnostic
 for c in 25 50 75; do python -m experiments.baselines_eval --policy oracle --stage s3_5v5_chase$c --results-root results_v2; done
 python -m experiments.diag_tags    --results-root results_v2 --episodes 100
+# the rule that reads only the path-length input, and the 5v5 reward accounting (needs the step18 checkpoints)
+python -m experiments.diag_reward --results-root results_v2 --episodes 100
+for s in s3_full1v1 s3_1v5 s3_full5v5; do python -m experiments.nav_rule --stage $s --results-root results_v2; done
 python -m experiments.make_figs    --results-root results_v2 --out research_paper_draft/figs [--perturb-frame]
 cd research_paper_draft && pdflatex main.tex && pdflatex main.tex
 ```

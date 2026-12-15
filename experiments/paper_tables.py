@@ -386,6 +386,14 @@ FIVE_ROWS = [
     ("Reward (all 5 opponents)", [
         ("Penalty $-0.25$ per tag", {"s3_1v5": "ppo_privileged_reds5_tagpen", "s3_full5v5": "ppo_privileged_reds5_tagpen"}),
         ("\\quad with the opponent curriculum", {"s3_full5v5": "ppo_privileged_reds5_tagpen_chasecur"}),
+        ("Path-potential shaping, with path lengths", {"s3_full5v5": "ppo_privileged_reds5_nav_pot"}),
+    ]),
+    ("Imitation of the oracle (all 5 opponents, path lengths)", [
+        ("DAgger, 200k steps", {"s3_full5v5": "bc_privileged_nav"}),
+        ("\\quad then PPO, original shaping", {"s3_full5v5": "ppo_privileged_nav_ft_env"}),
+        ("\\quad then PPO, original shaping + imitation term", {"s3_full5v5": "ppo_privileged_nav_ft_env_bc"}),
+        ("\\quad then PPO, path-potential shaping", {"s3_full5v5": "ppo_privileged_nav_ft_pot"}),
+        ("\\quad then PPO, path-potential shaping + imitation term", {"s3_full5v5": "ppo_privileged_nav_ft_pot_bc"}),
     ]),
 ]
 
@@ -419,11 +427,18 @@ def tab_5v5(res: Results) -> str:
         return "-" if not len(v) else f"{p1(v.mean())} ({p1(res.values(s, 'oracle', 'greedy', 'pickup_rate').mean())})"
 
     rows.append("BFS oracle & " + " & ".join(orc(s) for s in S3_GAMES) + " & - & - \\\\")
+    def rule(s):
+        v = res.values(s, "nav_rule", "greedy")
+        return "" if not len(v) else f"{p1(v.mean())} ({p1(res.values(s, 'nav_rule', 'greedy', 'pickup_rate').mean())})"
+
+    rows.append("Shortest-safe-path rule & " + " & ".join(rule(s) for s in S3_GAMES) + " & - & - \\\\")
     rows.append("Random & " + " & ".join(game(s, "random") for s in S3_GAMES) + " & - & - \\\\")
     for section, entries in FIVE_ROWS:
         rows.append("\\midrule")
         rows.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{section}}}}} \\\\")
         for name, labs in entries:
+            if not len(res.values("s3_full5v5", labs["s3_full5v5"], "stochastic")):
+                continue  # not run (yet)
             cells = [game(s, labs[s]) if s in labs else "" for s in S3_GAMES]
             tr = train_summary(res.root, "s3_full5v5", labs["s3_full5v5"])
             tcells = [p1(tr[0]), f"{tr[1]:.1f}"] if tr else ["-", "-"]
@@ -482,6 +497,10 @@ COMPARISONS = [
     ("Aug.\\ CNN > aug.\\ graph (sat.\\ $\\times0.6$, 600k)", "robust:sat60", "greedy", "ppo_cnn_aug_long", "ppo_graph_aug_long"),
     ("Aug.\\ detection > detection (clean, 600k)", "robust:clean", "greedy", "ppo_yolo_aug_long", "ppo_yolo_long"),
     ("Aug.\\ blob-only > blob-only (dark, 600k)", "robust:dark60", "greedy", "ppo_graph_blob_aug_long", "ppo_graph_blob_long"),
+    ("Fine-tuned > imitation only (5v5)", "s3_full5v5", "stochastic", "ppo_privileged_nav_ft_pot_bc", "bc_privileged_nav"),
+    ("Path-potential > original shaping, both + imitation term (5v5)", "s3_full5v5", "stochastic",
+     "ppo_privileged_nav_ft_pot_bc", "ppo_privileged_nav_ft_env_bc"),
+    ("Path-potential > original shaping (5v5)", "s3_full5v5", "stochastic", "ppo_privileged_nav_ft_pot", "ppo_privileged_nav_ft_env"),
     ("All opponents + path lengths > nearest only", "s3_full1v1", "stochastic", "ppo_privileged_reds5_nav", "ppo_privileged_scratch"),
 ]
 STAGE_SHORT = {"s0_static": "S0", "s1_chase": "S1", "s2_conceal": "S2", "s3_full5v5": "S3", "s3_full1v1": "S3-1v1",
@@ -537,6 +556,9 @@ def compute_budget(root: Path) -> Dict[str, str]:
         if last and last.get("wall_s"):
             hours += float(last["wall_s"]) / 3600.0
             runs += 1
+    for f in root.glob("*/bc_*/seed*/DONE"):  # imitation runs have no train_metrics.csv
+        hours += float(f.read_text().strip().split(" in ")[1].rstrip("s")) / 3600.0
+        runs += 1
     return {"compute/runs": str(runs), "compute/hours": f"{hours:,.0f}", "compute/corehours": f"{2 * hours:,.0f}"}
 
 
@@ -555,14 +577,21 @@ def training_outcomes(root: Path) -> Dict[str, str]:
                            ("s3_5v5_chase25", "s3_5v5_chase50", "s3_5v5_chase75"))):
         if f"train/{stage}/{label}/episodes" in out:
             continue
-        rows = []
+        rows, fifths = [], ([], [])
         for f in sorted((root / stage / label).glob("seed*/train_metrics.csv")):
             if (f.parent / "DONE").exists():
-                rows += read_csv(f)
+                r = read_csv(f)
+                rows += r
+                k = max(1, len(r) // 5)
+                fifths[0].extend(r[:k])
+                fifths[1].extend(r[-k:])
         if not rows:
             continue
         n = len(rows)
         key = f"train/{stage}/{label}"
+        for part, sel in zip(("first", "last"), fifths):  # first / last fifth of each run's episodes
+            out[f"{key}/{part}/blue_win"] = p1(sum(r["outcome"] == "blue_win" for r in sel) / len(sel))
+            out[f"{key}/{part}/tags"] = f"{np.mean([float(r['blue_tags_taken']) for r in sel]):.1f}"
         out[f"{key}/episodes"] = f"{n:,}"
         for outcome in ("blue_win", "red_win", "timeout"):
             out[f"{key}/{outcome}"] = p1(sum(r["outcome"] == outcome for r in rows) / n)
@@ -587,6 +616,11 @@ def main() -> None:
             extra[f"diag/{key}/tags"] = f"{d['tags_per_episode']:.1f}"
             extra[f"diag/{key}/nearspawn"] = p1(d["tags_near_spawn"])
             extra[f"diag/{key}/attnear"] = p1(d["attacker_near_spawn"])
+    rew = Path(args.results_root) / "diag_reward.json"  # written by experiments/diag_reward.py
+    if rew.exists():
+        for label, seeds in json.loads(rew.read_text(encoding="utf-8")).items():
+            for key in ("shaping", "potential", "return", "tags", "kept_per_tag"):
+                extra[f"rew/{label}/{key}"] = f"{np.mean([s[key] for s in seeds]):.2f}"
     for claim, stage, mode, nx, ny, pi, plo, phi, d, dlo, dhi, a, b in srows:
         extra[f"pi/{stage}/{a}/{b}"] = f"{pi:.2f} [{plo:.2f}, {phi:.2f}]"
     write_macros(res, out / "results_macros.tex", extra)

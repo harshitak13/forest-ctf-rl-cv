@@ -15,6 +15,8 @@ Phase 4 options (all off by default, so earlier runs are reproduced exactly):
 * --critic central  MAPPO-style value function on the global state (experiments/marl.py);
                   the actor and therefore evaluation are unchanged.
 * --team-reward   each blue agent is trained on the team-mean reward.
+* --shaping potential  path-length potential shaping that also charges tags
+                  (experiments/shaping.py); training only.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ from .augment import AugmentedAdapter
 from .evaluation import Policy, evaluate, fmt
 from .marl import CentralCritic, GlobalState
 from .obs import make_adapter
+from .shaping import PathPotential
 from .train_dqn import load_init
 
 NEG = -1e9
@@ -120,6 +123,10 @@ def main() -> None:
 
     net = RecurrentAC(adapter.build_encoder(args.state_dim), args.state_dim).to(device)
     load_init(net, args.init_from)
+    potential = None
+    if args.shaping == "potential":
+        env.reward_shaping = False  # replaced below; task rewards and evaluation unchanged
+        potential = PathPotential(args.shaping_scale)
     gstate = GlobalState(env) if args.critic == "central" else None
     critic = CentralCritic(gstate.dim, n).to(device) if gstate is not None else None
     params = list(net.parameters()) + (list(critic.parameters()) if critic is not None else [])
@@ -203,10 +210,13 @@ def main() -> None:
             if teacher is not None:
                 buf_lab[t] = teacher.act(None, masks, env)
             prev_timer = list(info["blue_respawn_timer"])
+            phi_before = potential.phi(env) if potential is not None else None
             raw, rewards, terminated, truncated, info = env.step(action.tolist())
             next_obs = train_adapter.step(raw, env)
             ep["perc"].append(train_adapter.last_ms)
             rew = np.asarray(rewards, dtype=np.float32)
+            if potential is not None:  # training-only, see experiments/shaping.py
+                rew = rew + potential.reward(phi_before, potential.phi(env))
             if args.tag_penalty:  # training-only: every tag costs the tagged agent a fixed amount
                 tagged = [b == 0 and a > 0 for b, a in zip(prev_timer, info["blue_respawn_timer"])]
                 rew = rew - args.tag_penalty * np.asarray(tagged, dtype=np.float32)

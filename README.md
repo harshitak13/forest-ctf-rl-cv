@@ -11,8 +11,9 @@ Capture-the-Flag game:
 
 The study covers a four-stage curriculum (static opponent → chasing opponent →
 concealment and climbing → full 5v5), robustness to image perturbations with
-and without training-time augmentation, and an analysis of why no tested
-learner solves the full 5v5 game.
+and without training-time augmentation, and a diagnosis of the full 5v5
+game: PPO from scratch never learns it, imitating a path-planning oracle does,
+and a flaw in the progress reward makes PPO unlearn a working policy.
 
 ## Layout
 
@@ -21,7 +22,7 @@ learner solves the full 5v5 game.
 | `env/` | Game: map generation, Panda3D renderer, single- and multi-agent environments, scripted opponents |
 | `method_c/` | Keypoint extraction, graph construction and GAT encoder |
 | `baselines/` | CNN and detection feature extractors |
-| `experiments/` | Training (PPO, DQN, BC), evaluation, robustness, launcher, tables and figures |
+| `experiments/` | Training (PPO, DQN, DAgger imitation), evaluation, robustness, launcher, tables and figures |
 | `research_paper_draft/` | LaTeX source of the paper; tables and figures are generated |
 
 ## Quick start
@@ -39,11 +40,11 @@ Rendering is offscreen and CPU-only; no GPU or display is needed.
 
 The per-run logs behind every number in the paper (configs, training metrics,
 evaluations, robustness tests; no checkpoints) are attached to the
-[`v1.0-paper` release](../../releases/tag/v1.0-paper) as `results_phase6.tgz`.
+[`v1.0-paper` release](../../releases/tag/v1.0-paper) as `results_paper.tgz`.
 Unpack it in this folder and regenerate all tables and figures with:
 
 ```bash
-tar xzf results_phase6.tgz            # creates results_v2/ and logs/
+tar xzf results_paper.tgz             # creates results_v2/
 python -m experiments.paper_tables --results-root results_v2
 python -m experiments.make_figs    --results-root results_v2
 ```

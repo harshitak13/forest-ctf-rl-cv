@@ -22,4 +22,7 @@
 | Aug.\ CNN > aug.\ graph (sat.\ $\times0.6$, 600k) | robust:sat60 | greedy | 5/5 | 1.00 [1.00, 1.00] | +33.0 [+18.3, +49.7] |
 | Aug.\ detection > detection (clean, 600k) | robust:clean | greedy | 5/5 | 0.00 [0.00, 0.00] | -48.3 [-73.0, -31.7] |
 | Aug.\ blob-only > blob-only (dark, 600k) | robust:dark60 | greedy | 5/5 | 0.00 [0.00, 0.00] | -79.0 [-95.0, -31.3] |
+| Fine-tuned > imitation only (5v5) | s3_full5v5 | stochastic | 5/5 | 0.52 [0.16, 0.88] | +0.7 [-4.0, +5.0] |
+| Path-potential > original shaping, both + imitation term (5v5) | s3_full5v5 | stochastic | 5/5 | 0.54 [0.18, 0.88] | +0.3 [-4.7, +5.7] |
+| Path-potential > original shaping (5v5) | s3_full5v5 | stochastic | 5/5 | 1.00 [1.00, 1.00] | +25.0 [+1.7, +40.7] |
 | All opponents + path lengths > nearest only | s3_full1v1 | stochastic | 5/5 | 0.90 [0.64, 1.00] | +6.0 [+1.7, +11.0] |

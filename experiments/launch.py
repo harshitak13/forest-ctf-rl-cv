@@ -351,10 +351,52 @@ def step17() -> List[Job]:
     return jobs
 
 
+def step18() -> List[Job]:
+    """Phase 7: solve 5v5 instead of only explaining the failure.
+    A rule that reads only the agent's own --priv-nav input (take the move with the shortest
+    red-avoiding path) wins 62% of 5v5 games, so the input suffices and PPO's 0% is a learning
+    problem with two parts: (1) the env's progress shaping skips respawning agents, so walking
+    out of spawn into the waiting attackers and being tagged is a positive-reward loop; (2) even
+    with that fixed (--shaping potential, experiments/shaping.py) PPO from scratch never wins.
+    Per seed: DAgger imitation of the oracle on the nav input (200k steps), then three 300k PPO
+    fine-tunes from it - potential shaping + imitation term, potential shaping only, and the
+    original shaping (control). Separately: PPO from scratch with potential shaping, 1.4M."""
+    base = ["--priv-reds", "5", "--priv-nav"]
+    st = "s3_full5v5"
+    jobs: List[Job] = []
+    for s in SEEDS5:
+        d_bc, a_bc = train("bc", "privileged", st, s, 200_000, variant="nav", extra=[*base, "--iters", "10"])
+        chain = [(d_bc, a_bc)]
+        init = d_bc + "/checkpoints/last.pt"
+        for var, extra in (("nav_ft_pot_bc", ["--shaping", "potential", "--bc-coef", "0.1"]),
+                           ("nav_ft_pot", ["--shaping", "potential"]),
+                           ("nav_ft_env", [])):
+            chain.append(train("ppo", "privileged", st, s, 300_000, variant=var, init=init,
+                               extra=[*base, *extra, "--eval-every", "100000"]))
+        jobs.append((f"bc_nav_{st}_s{s}", chain))
+    for s in SEEDS5:
+        jobs.append((f"reds5_nav_pot_{st}_s{s}", [train("ppo", "privileged", st, s, S3_BUDGET, variant="reds5_nav_pot",
+                                                       extra=[*base, "--shaping", "potential", *S3_EVAL])]))
+    return jobs
+
+
+
+def step19() -> List[Job]:
+    """Phase 7b: the missing cell of step18's 2x2 - fine-tune the imitation policy with the
+    ORIGINAL shaping plus the imitation term (step18 has the other three combinations)."""
+    st, jobs = "s3_full5v5", []
+    for s in SEEDS5:
+        init = run_dir(st, "bc", "privileged", s, "nav") + "/checkpoints/last.pt"
+        jobs.append((f"nav_ft_env_bc_s{s}", [train("ppo", "privileged", st, s, 300_000, variant="nav_ft_env_bc", init=init,
+                                                   extra=["--priv-reds", "5", "--priv-nav", "--bc-coef", "0.1",
+                                                          "--eval-every", "100000"])]))
+    return jobs
+
+
 STEPS = {"step1": step1, "step2": step2, "step2_dqn": step2_dqn, "step3": step3, "step5": step5,
          "step6": step6, "step7": step7, "step8": step8, "step9": step9, "step10": step10, "step11": step11,
          "step12": step12, "step13": step13, "step14": step14, "step15": step15, "step16": step16,
-         "step17": step17}
+         "step17": step17, "step18": step18, "step19": step19}
 PAPER_STEPS = ["step8", "step6", "step7"]
 PHASE4_STEPS = ["step10", "step11", "step9"]
 
